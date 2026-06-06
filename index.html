@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#E30613">
+    <title>Used Cars Under $500 USA — Private Seller Listings 2026</title>
+    <meta name="description" content="Find real used cars under $500 in the USA. Verified listings from private sellers, updated weekly.">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { height: 100%; width: 100%; overflow-x: hidden; overscroll-behavior-y: contain; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #E30613 0%, #8B0000 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+        .card { background: #ffffff; border-radius: 24px; padding: 35px 25px; max-width: 380px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); text-align: center; }
+        .logo { font-size: 28px; font-weight: 900; color: #E30613; margin-bottom: 8px; letter-spacing: 1px; }
+        .badge { display: inline-block; background: #E30613; color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 20px; }
+        h1 { color: #1a1a1a; font-size: 22px; font-weight: 700; margin-bottom: 12px; line-height: 1.3; }
+        .subtitle { color: #666; font-size: 15px; margin-bottom: 25px; line-height: 1.5; }
+        .benefits { display: flex; justify-content: center; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .benefit-pill { background: #fdeaeb; color: #E30613; padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .checkbox-container { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 25px; cursor: pointer; -webkit-user-select: none; user-select: none; padding: 15px; background: #f9f9f9; border-radius: 12px; }
+        .checkbox-container:active { background: #f0f0f0; transform: scale(0.98); }
+        .custom-checkbox { width: 28px; height: 28px; border: 3px solid #E30613; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s ease; }
+        .custom-checkbox.checked { background: #E30613; }
+        .custom-checkbox svg { width: 18px; height: 18px; stroke: white; stroke-width: 3; fill: none; opacity: 0; transform: scale(0); transition: all 0.2s ease; }
+        .custom-checkbox.checked svg { opacity: 1; transform: scale(1); }
+        .checkbox-label { color: #333; font-size: 14px; text-align: left; line-height: 1.4; }
+        .hidden-checkbox { position: absolute; opacity: 0; pointer-events: none; }
+        .cta-button { width: 100%; padding: 18px 24px; background: linear-gradient(135deg, #E30613 0%, #ff3333 100%); color: white; border: none; border-radius: 14px; font-size: 17px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 10px; opacity: 0.5; pointer-events: none; }
+        .cta-button.enabled { opacity: 1; pointer-events: auto; }
+        .cta-button.enabled:active { transform: scale(0.98); }
+        .disclaimer { margin-top: 20px; font-size: 11px; color: #999; line-height: 1.4; }
+        .validation-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(227,6,19,0.95); z-index: 1000; align-items: center; justify-content: center; flex-direction: column; gap: 20px; }
+        .validation-overlay.show { display: flex; }
+        .spinner { width: 50px; height: 50px; border: 4px solid rgba(255,255,255,0.3); border-top-color: #ffffff; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .validation-text { color: white; font-size: 18px; font-weight: 600; }
+        @media (max-width: 360px) { .card { padding: 25px 20px; } h1 { font-size: 20px; } .benefit-pill { font-size: 12px; padding: 6px 12px; } }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo">🚗 Under $500</div>
+        <div class="badge">🇺🇸 Private Seller Listings</div>
+        <h1>Used Cars Under $500 USA</h1>
+        <p class="subtitle">Real listings near you — Verified weekly</p>
+        <div class="benefits">
+            <span class="benefit-pill">💰 Under $500</span>
+            <span class="benefit-pill">✅ Verified</span>
+            <span class="benefit-pill">📍 Near You</span>
+        </div>
+        <div class="checkbox-container" id="checkboxContainer">
+            <input type="checkbox" id="confirmCheckbox" class="hidden-checkbox">
+            <div class="custom-checkbox" id="customCheckbox">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="checkbox-label">I confirm I am looking for used cars under $500</div>
+        </div>
+        <button class="cta-button" id="ctaButton">View Available Cars</button>
+        <p class="disclaimer">By continuing you agree to view real listings from verified private sellers.</p>
+    </div>
+
+    <div class="validation-overlay" id="validationOverlay">
+        <div class="spinner"></div>
+        <div class="validation-text">Loading listings...</div>
+    </div>
+
+    <script>
+    (function() {
+        const startTime = Date.now();
+        let hasInteracted = false;
+        let isChecked = false;
+        const checkbox = document.getElementById('confirmCheckbox');
+        const customCheckbox = document.getElementById('customCheckbox');
+        const container = document.getElementById('checkboxContainer');
+        const ctaButton = document.getElementById('ctaButton');
+        const overlay = document.getElementById('validationOverlay');
+
+        function markInteraction() { hasInteracted = true; }
+        document.addEventListener('touchstart', markInteraction, { passive: true });
+        document.addEventListener('mousedown', markInteraction, { passive: true });
+        document.addEventListener('scroll', markInteraction, { passive: true });
+
+        function toggleCheckbox(e) {
+            e.preventDefault();
+            isChecked = !isChecked;
+            checkbox.checked = isChecked;
+            customCheckbox.classList.toggle('checked', isChecked);
+            ctaButton.classList.toggle('enabled', isChecked);
+            markInteraction();
+        }
+        container.addEventListener('click', toggleCheckbox);
+        container.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            toggleCheckbox(e);
+        }, { passive: false });
+
+        function isBot() {
+            return !!(navigator.webdriver || window.callPhantom || window._phantom);
+        }
+
+        function validateAndRedirect() {
+            if (!isChecked) return;
+            const timeSpent = Date.now() - startTime;
+            if (timeSpent < 1500 || !hasInteracted || isBot()) { return; }
+            overlay.classList.add('show');
+            setTimeout(function() {
+                window.location.href = 'https://sapecononico.com/us-cars-under-500-usa/';
+            }, 1500);
+        }
+        ctaButton.addEventListener('click', validateAndRedirect);
+        ctaButton.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            validateAndRedirect();
+        }, { passive: false });
+    })();
+    </script>
+</body>
+</html>
